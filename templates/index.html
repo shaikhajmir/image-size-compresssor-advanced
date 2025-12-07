@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Image Size Compressor & Enhancer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a href="/" class="brand-link">
+            
+            <div class="logo">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="ImageCompro logo" class="logo-img">
+                <div class="logo-text-wrap">
+                    <span class="logo-title">ImageCompro</span>
+                    <span class="logo-subtitle">Smart Image Optimizer</span>
+                </div>
+            </div>
+        </a>
+
+        <div class="header-actions">
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it works</a>
+            </nav>
+
+            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light mode">
+                <span class="theme-icon sun">☀️</span>
+                <span class="theme-icon moon">🌙</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+
+<main>
+    <!-- Hero section -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-left">
+                <h1>
+                    Smart <span class="gradient-text">Image Optimizer</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Compress images to reduce size, or enhance them to boost clarity & quality —
+                    all in your browser, on any device.
+                </p>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages() %}
+                  {% if messages %}
+                    <div class="flash">
+                      {% for msg in messages %}
+                        <p>{{ msg }}</p>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form action="/" method="post" enctype="multipart/form-data" class="upload-card" id="optimizer-form">
+                    <!-- Mode toggle -->
+                    <div class="mode-toggle" id="mode-toggle">
+                        <button type="button" data-mode="compress" class="mode-btn active">
+                            Reduce Size
+                        </button>
+                        <button type="button" data-mode="enhance" class="mode-btn">
+                            Enhance Quality
+                        </button>
+                        <input type="hidden" name="mode" id="mode" value="compress">
+                    </div>
+
+                    <!-- File input with preview -->
+                    <div class="form-group file-group">
+                        <label for="image" class="file-label">
+                            <span class="file-main-text">Click to upload or drop an image</span>
+                            <span class="file-sub-text" id="file-info">
+                                JPG, PNG, WebP • up to ~25MB
+                            </span>
+                            <input type="file" name="image" id="image" accept="image/*" required>
+                        </label>
+
+                        <div class="preview" id="preview" hidden>
+                            <img id="preview-img" alt="Preview">
+                            <div class="preview-meta">
+                                <span id="preview-name"></span>
+                                <span id="preview-size"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="settings">
+                        <div class="form-group">
+                            <label for="quality">
+                                Quality (10–95)
+                                <span class="value-pill" id="quality-value">70</span>
+                            </label>
+                            <input type="range" name="quality" id="quality"
+                                   min="10" max="95" value="70">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="max_width">Max Width (px)</label>
+                                <input type="number" name="max_width" id="max_width"
+                                       value="1280" min="200">
+                            </div>
+                            <div class="form-group half">
+                                <label for="max_height">Max Height (px)</label>
+                                <input type="number" name="max_height" id="max_height"
+                                       value="1280" min="200">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="keep_resolution" id="keep_resolution">
+                                    <span>Keep original resolution</span>
+                                </label>
+                                <p class="hint-line">
+                                    Ignores max width/height and keeps size.
+                                </p>
+                            </div>
+
+                            <div class="form-group half">
+                                <label for="output_format">
+                                    Output format
+                                </label>
+                                <select name="output_format" id="output_format">
+                                    <option value="original">Same as original</option>
+                                    <option value="jpeg" selected>JPEG (best compatibility)</option>
+                                    <option value="webp">WebP (smaller size)</option>
+                                </select>
+                                <p class="hint-line">
+                                    Choose how the final file is saved.
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="mode-hint" id="mode-hint">
+                            🔻 <strong>Reduce Size</strong> keeps quality acceptable while making file size much smaller.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn primary-btn">
+                        ⚙️ Optimize Image
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right animated illustration -->
+            <div class="hero-right">
+                <div class="blob"></div>
+
+                <div class="floating-card card-original">
+                    <h3>Original</h3>
+                    <p>~ 4.2 MB • 4000 × 3000</p>
+                </div>
+
+                <div class="floating-card card-compressed">
+                    <h3>Optimized</h3>
+                    <p>~ 420 KB • 1280 × 960</p>
+                </div>
+
+                <div class="stats-pill">
+                    <span class="stats-number">90%</span>
+                    <span class="stats-text">Avg. size reduction</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="features">
+        <h2>What ImgTuner can do</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Reduce Size</h3>
+                <p>Shrink big images safely for web, email, and uploads without destroying clarity.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Enhance Quality</h3>
+                <p>Upscale moderately and sharpen images, then save at higher quality for cleaner output.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Smart Resize</h3>
+                <p>Resize to a maximum width/height automatically while keeping aspect ratio.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Format Control</h3>
+                <p>Export as JPEG or WebP, or keep the original format for maximum flexibility.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="how-it-works">
+        <h2>How it works</h2>
+        <ol>
+            <li>Choose an image from your device.</li>
+            <li>Select <strong>Reduce Size</strong> or <strong>Enhance Quality</strong>.</li>
+            <li>Pick output format and adjust quality/resolution if needed.</li>
+            <li>Click <strong>Optimize Image</strong> and download the result.</li>
+        </ol>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-col footer-brand">
+            <div class="logo footer-logo">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="ImageCompro logo" class="logo-img small">
+                <div class="logo-text-wrap">
+                    <span class="logo-title">ImageCompro</span>
+                    <span class="logo-subtitle">Compress • Enhance • Optimize</span>
+                </div>
+            </div>
+            <p class="footer-text">
+                Fast, simple image compression & enhancement for web, social media, and everyday use.
+            </p>
+        </div>
+
+        <div class="footer-col footer-links-col">
+            <h4>Quick links</h4>
+            <ul class="footer-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How it works</a></li>
+                <li><a href="mailto:shaikhajmirilal8@gmail.com">Contact support</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col footer-meta">
+            <h4>Social Profiles</h4>
+            <div class="social-row">
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/_ajmir_x01?utm_source=qr&igsh=MTh6OWFsOGtncXRuNQ==" class="social-pill icon-pill" target="_blank">
+                    <svg viewBox="0 0 24 24" class="icon">
+                        <path d="M7 2C4.24 2 2 4.24 2 7v10c0 2.76 2.24 5 5 5h10c2.76 0 5-2.24 5-5V7c0-2.76-2.24-5-5-5H7zm0 2h10c1.67 0 3 1.33 3 3v10c0 1.67-1.33 3-3 3H7c-1.67 0-3-1.33-3-3V7c0-1.67 1.33-3 3-3zm5 2.75A5.25 5.25 0 1017.25 12 5.25 5.25 0 0012 6.75zm0 2A3.25 3.25 0 1115.25 12 3.25 3.25 0 0112 8.75zM18 6.5a1 1 0 11-1-1 1 1 0 011 1z"/>
+                    </svg>
+                </a>
+
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/shaikh-ajmirilal-932878384?utm_source=share_via&utm_content=profile&utm_medium=member_android" class="social-pill icon-pill" target="_blank">
+                    <svg viewBox="0 0 24 24" class="icon">
+                        <path d="M4.98 3.5c0 1.38-1.12 2.5-2.49 2.5C1.12 6 0 4.88 0 3.5 0 2.12 1.12 1 2.49 1s2.49 1.12 2.49 2.5zM0 8h5v15H0V8zm7.5 0h4.7v2h.07c.65-1.23 2.24-2.52 4.6-2.52 4.92 0 5.83 3.23 5.83 7.43V23H17v-6.9c0-1.64-.03-3.75-2.28-3.75-2.28 0-2.63 1.78-2.63 3.63V23H7.5V8z"/>
+                    </svg>
+                </a>
+
+                <!-- GitHub -->
+                <a href="https://github.com/shaikhajmir" class="social-pill icon-pill" target="_blank">
+                    <svg viewBox="0 0 24 24" class="icon">
+                        <path d="M12 0a12 12 0 00-3.8 23.4c.6.1.8-.2.8-.5v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.2-1.8-1.2-1.8-1-.7.1-.7.1-.7 1.1.1 1.6 1.2 1.6 1.2.9 1.6 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.7-.3-5.5-1.3-5.5-6A4.6 4.6 0 016 8.3a4.3 4.3 0 01.1-3.2s1-.3 3.3 1.2a11.4 11.4 0 016 0C17.7 4.8 18.7 5 18.7 5a4.3 4.3 0 01.1 3.2A4.6 4.6 0 0120 12.5c0 4.7-2.8 5.7-5.6 6 .4.3.8 1 .8 2v3c0 .3.2.6.8.5A12 12 0 0012 0"/>
+                    </svg>
+                </a>
+            </div>
+
+            <p class="footer-text tiny">
+                Support: <a href="mailto:shaikhajmirilal8@gmail.com">shaikhajmirilal8@gmail.com</a>
+            </p>
+        </div>
+    </div>
+
+   <div class="footer-bottom">
+    <span>© {{ 2025 }} ImageCompro</span>
+    <span class="dot">•</span>
+    <span>No image storage • Runs on your own server</span>
+    <span class="dot">•</span>
+    <span>Created by <strong>Shaikh Ajmir</strong></span>
+</div>
+
+</footer>
+
+<script>
+  
+
+ 
